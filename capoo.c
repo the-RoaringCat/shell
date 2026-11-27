@@ -5,6 +5,8 @@
 #include <string.h>
 #include <fcntl.h>
 #include <ctype.h>
+#include <readline/readline.h>
+#include <readline/history.h>
 
 #include "token.h"
 #include "parse.h"
@@ -63,20 +65,24 @@ int main(int argc, char *argv[]) {
         // if (is_batch_mode == 0) {
         //     printf("capoo> ");    
         // }
-        printf("\uE001\uE002>");
+        //printf("\uE001\uE002>");
+        
         
         //take input
         char *raw_input = NULL;
-        size_t allocated_len = 0;
-        ssize_t nread;
+        raw_input = readline("> ");
+        if (raw_input)
+            add_history(raw_input);
+        // size_t allocated_len = 0;
+        // ssize_t nread;
 
-        nread = getline(&raw_input, &allocated_len, input_stream);
-        if (nread == -1) {  //when hitting EOF or error
-            if (ferror(input_stream)) {
-                perror("reading input");
-            }
-            exit(0);
-        }
+        // nread = getline(&raw_input, &allocated_len, input_stream);
+        // if (nread == -1) {  //when hitting EOF or error
+        //     if (ferror(input_stream)) {
+        //         perror("reading input");
+        //     }
+        //     exit(0);
+        // }
         
         //tokenize
         TOKENARRAY t_array;
@@ -97,21 +103,21 @@ int main(int argc, char *argv[]) {
             //TODO goto the error stage
             printf("error in parse\n");
         }
-        // for (size_t i = 0; i < pl_array.len; i++) { //for each pipeline
-        //     PIPELINE pl = pl_array.items[i];
-        //     printf("Pipeline %ld:\tbackground: %s\n", i, pl.is_background ? "yes" : "no");
+        for (size_t i = 0; i < pl_array.len; i++) { //for each pipeline
+            PIPELINE pl = pl_array.items[i];
+            printf("Pipeline %ld:\tbackground: %s\n", i, pl.is_background ? "yes" : "no");
             
-        //     for (size_t j = 0; j < pl.len; j++) { //for each command in a pipeline
-        //         COMMAND cmd = pl.items[j];
-        //         printf("\tCommand %ld:\n", j);
-        //         printf("\t\tArgv: ");
-        //         for (size_t k = 0; k <cmd.argv.len; k++) {
-        //             printf("%s ", cmd.argv.items[k]);
-        //         }
-        //         printf("\n");
-        //         printf("\t\tInput_dir: %s\n\t\tOutput_dir: %s\n", cmd.input_dir, cmd.output_dir);
-        //     }
-        // }        
+            for (size_t j = 0; j < pl.len; j++) { //for each command in a pipeline
+                COMMAND cmd = pl.items[j];
+                printf("\tCommand %ld:\n", j);
+                printf("\t\tArgv: ");
+                for (size_t k = 0; k <cmd.argv.len; k++) {
+                    printf("%s ", cmd.argv.items[k]);
+                }
+                printf("\n");
+                printf("\t\tInput_dir: %s\n\t\tOutput_dir: %s\n", cmd.input_dir, cmd.output_dir);
+            }
+        }        
         //either execute one builtin command or other commands
         if (execute_builtin(pl_array) == 0) {
             execute(pl_array);    
@@ -120,7 +126,6 @@ int main(int argc, char *argv[]) {
 
            
         //deallocate
-       
         free(raw_input);
     }
 }

@@ -4,6 +4,7 @@
 #include <sys/wait.h>
 #include <fcntl.h>
 #include <string.h>
+#include <errno.h>
 
 #include "executor.h"
 #include "parse.h"
@@ -81,6 +82,11 @@ static int execute_pipeline(PIPELINE pl) {
             }
 
             execvp(arguments[0], arguments);
+            //fail
+            int error_number = errno;
+            if (error_number == ENOENT) {
+                printf("%s: command does not exit\n", arguments[0]);
+            }
             exit(1);
         }
     }
